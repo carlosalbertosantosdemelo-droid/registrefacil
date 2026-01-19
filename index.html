@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Registro de Aulas Pro - Gerencie professores, disciplinas, salas e aulas">
+  <title>📘 Registro de Aulas Pro</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container { 
+      max-width: 520px; 
+      margin: 0 auto; 
+      background: white; 
+      border-radius: 24px; 
+      box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+      overflow: hidden;
+    }
+    .header { 
+      background: linear-gradient(135deg, #4f46e5, #7c3aed, #ec4899); 
+      color: white; 
+      padding: 35px; 
+      text-align: center; 
+    }
+    .header h1 { font-size: 32px; margin-bottom: 8px; }
+    .content { padding: 35px; }
+    button { 
+      width: 100%; 
+      padding: 16px; 
+      margin: 8px 0; 
+      border: none; 
+      border-radius: 16px; 
+      font-size: 16px; 
+      font-weight: 600; 
+      cursor: pointer; 
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .btn-primary { 
+      background: linear-gradient(135deg, #4f46e5, #4338ca); 
+      color: white; 
+      box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+    }
+    .btn-primary:hover { 
+      background: linear-gradient(135deg, #4338ca, #3730a3); 
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(79, 70, 229, 0.5);
+    }
+    .btn-success { 
+      background: linear-gradient(135deg, #10b981, #059669); 
+      color: white; 
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+    }
+    .btn-success:hover { 
+      background: linear-gradient(135deg, #059669, #047857); 
+      transform: translateY(-3px);
+    }
+    .btn-secondary { 
+      background: linear-gradient(135deg, #6b7280, #4b5563); 
+      color: white; 
+    }
+    .btn-secondary:hover { 
+      background: linear-gradient(135deg, #4b5563, #374151); 
+      transform: translateY(-2px);
+    }
+    input, select, textarea { 
+      width: 100%; 
+      padding: 14px; 
+      margin: 8px 0; 
+      border: 2px solid #e5e7eb; 
+      border-radius: 12px; 
+      font-size: 16px;
+      transition: all 0.3s;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { 
+      outline: none; 
+      border-color: #4f46e5; 
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+      transform: translateY(-2px);
+    }
+    .hidden { display: none !important; }
+    .lista { 
+      background: linear-gradient(145deg, #f8fafc, #f1f5f9); 
+      border-radius: 16px; 
+      max-height: 340px; 
+      overflow-y: auto; 
+      scroll-behavior: smooth;
+      margin: 20px 0;
+      padding: 8px;
+      box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+    }
+    .item-lista { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      padding: 20px; 
+      margin: 8px 0;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .item-lista:hover { 
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    .item-nome { 
+      font-size: 16px; 
+      font-weight: 600; 
+      color: #1e293b;
+    }
+    .btn-delete { 
+      width: 48px; 
+      height: 48px; 
+      border-radius: 50%; 
+      background: linear-gradient(135deg, #ef4444, #dc2626); 
+      color: white; 
+      border: none; 
+      font-size: 18px; 
+      font-weight: 700;
+      cursor: pointer; 
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .btn-delete:hover { 
+      background: linear-gradient(135deg, #dc2626, #b91c1c); 
+      transform: translateY(-4px) scale(1.1);
+      box-shadow: 0 12px 30px rgba(239, 68, 68, 0.6);
+    }
+    .aula-item { 
+      background: white; 
+      border: 1px solid #e5e7eb; 
+      border-radius: 20px; 
+      padding: 25px; 
+      margin: 20px 0;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+    }
+    .aula-header {
+      display: flex; 
+      justify-content: space-between; 
+      align-items: flex-start; 
+      margin-bottom: 15px;
+    }
+    .vazio { 
+      text-align: center; 
+      color: #6b7280; 
+      padding: 60px 20px;
+      font-size: 18px;
+    }
+    .vazio::before {
+      content: '📝';
+      display: block;
+      font-size: 64px;
+      margin-bottom: 20px;
+    }
+    .h2-prof { 
+      font-size: 26px; 
+      margin-bottom: 25px; 
+      text-align: center; 
+      background: linear-gradient(135deg, #4f46e5, #7c3aed); 
+      -webkit-background-clip: text; 
+      -webkit-text-fill-color: transparent; 
+      background-clip: text;
+    }
+    .h2-disc { 
+      background: linear-gradient(135deg, #8b5cf6, #ec4899); 
+      -webkit-background-clip: text; 
+      -webkit-text-fill-color: transparent; 
+      background-clip: text;
+    }
+    .h2-sala { 
+      background: linear-gradient(135deg, #10b981, #059669); 
+      -webkit-background-clip: text; 
+      -webkit-text-fill-color: transparent; 
+      background-clip: text;
+    }
+    .h2-aula { 
+      background: linear-gradient(135deg, #10b981, #34d399); 
+      -webkit-background-clip: text; 
+      -webkit-text-fill-color: transparent; 
+      background-clip: text;
+    }
+    .h2-lista { 
+      background: linear-gradient(135deg, #f59e0b, #d97706); 
+      -webkit-background-clip: text; 
+      -webkit-text-fill-color: transparent; 
+      background-clip: text;
+    }
+    .filtro-section {
+      margin: 25px 0; 
+      padding: 20px; 
+      border-radius: 16px; 
+      background: linear-gradient(145deg, #f8fafc, #f1f5f9); 
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+    .filtro-container {
+      margin: 20px 0; 
+      padding: 20px; 
+      border: 2px solid #4f46e5; 
+      border-radius: 16px; 
+      background: white;
+    }
+    .filtro-grupo {
+      margin-bottom: 25px; 
+      padding: 20px; 
+      background: linear-gradient(135deg, #dbeafe, #bfdbfe); 
+      border-radius: 16px; 
+      border-left: 5px solid #4f46e5;
+    }
+    .filtro-row {
+      display: flex; 
+      gap: 10px; 
+      margin-bottom: 15px;
+    }
+    .filtro-row select,
+    .filtro-row button {
+      flex: 1;
+    }
+    @media (max-width: 480px) {
+      .container { margin: 10px; border-radius: 20px; }
+      .content { padding: 25px; }
+      .filtro-row { flex-direction: column; }
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>📘 Registro de Aulas Pro</h1>
+      <p>Professores • Disciplinas • Salas • Aulas</p>
+    </header>
+    
+    <section class="content">
+      <!-- TELA INICIAL -->
+      <section id="telaInicio" role="main">
+        <button class="btn-primary" onclick="mostrarTela('telaProf')" aria-label="Gerenciar professores">👨‍🏫 Gerenciar Professores</button>
+        <button class="btn-primary" onclick="mostrarTela('telaDisc')" aria-label="Gerenciar disciplinas">📚 Gerenciar Disciplinas</button>
+        <button class="btn-primary" onclick="mostrarTela('telaSalas')" aria-label="Gerenciar salas">🏫 Gerenciar Salas</button>
+        <button class="btn-success" onclick="mostrarTela('telaAula')" aria-label="Nova aula">➕ Nova Aula</button>
+        <button class="btn-primary" onclick="mostrarTela('telaLista')" aria-label="Minhas aulas">📊 Minhas Aulas</button>
+        
+        <!-- FILTRO RÁPIDO -->
+        <div class="filtro-section">
+          <button class="btn-primary" onclick="mostrarFiltro()" style="font-size: 18px;" aria-label="Filtrar aulas">🔍 Filtrar Aulas</button>
+        </div>
+        
+        <div id="filtroAulas" class="hidden filtro-container">
+          <h3 style="text-align: center; color: #4f46e5; margin-bottom: 15px;">Filtros</h3>
+          <div class="filtro-row">
+            <select id="filtroProf" aria-label="Filtrar por professor">
+              <option value="">Todos professores</option>
+            </select>
+            <select id="filtroTurma" aria-label="Filtrar por turma">
+              <option value="">Todas turmas</option>
+            </select>
+          </div>
+          <div class="filtro-row">
+            <button class="btn-success" onclick="aplicarFiltro()">📊 Aplicar</button>
+            <button class="btn-secondary" onclick="limparFiltro()">🔄 Limpar</button>
+          </div>
+          <div id="resultadosFiltro"></div>
+        </div>
+      </section>
+
+      <!-- PROFESSORES -->
+      <section id="telaProf" class="hidden">
+        <h2 class="h2-prof">👨‍🏫 Professores</h2>
+        <label for="nomeProfessor" class="sr-only">Nome do professor</label>
+        <input id="nomeProfessor" placeholder="Nome do professor..." required>
+        <button class="btn-success" onclick="adicionarProfessor()">➕ Adicionar Professor</button>
+        <div id="listaProfessores" class="lista" role="list"></div>
+        <button class="btn-secondary" onclick="voltar()">← Voltar ao Início</button>
+      </section>
+
+      <!-- DISCIPLINAS -->
+      <section id="telaDisc" class="hidden">
+        <h2 class="h2-disc">📚 Disciplinas</h2>
+        <label for="nomeDisciplina" class="sr-only">Nome da disciplina</label>
+        <input id="nomeDisciplina" placeholder="Nome da disciplina..." required>
+        <button class="btn-success" onclick="adicionarDisciplina()">➕ Adicionar Disciplina</button>
+        <div id="listaDisciplinas" class="lista" role="list"></div>
+        <button class="btn-secondary" onclick="voltar()">← Voltar ao Início</button>
+      </section>
+
+      <!-- SALAS -->
+      <section id="telaSalas" class="hidden">
+        <h2 class="h2-sala">🏫 Salas</h2>
+        <label for="nomeSala" class="sr-only">Nome da sala</label>
+        <input id="nomeSala" placeholder="Ex: Sala 101, 1º Ano A..." required>
+        <button class="btn-success" onclick="adicionarSala()">➕ Adicionar Sala</button>
+        <div id="listaSalas" class="lista" role="list"></div>
+        <button class="btn-secondary" onclick="voltar()">← Voltar ao Início</button>
+      </section>
+
+      <!-- NOVA AULA -->
+      <section id="telaAula" class="hidden">
+        <h2 class="h2-aula">➕ Nova Aula</h2>
+        <label for="profAula" class="sr-only">Professor</label>
+        <select id="profAula" required><option>Carregando professores...</option></select>
+        <label for="discAula" class="sr-only">Disciplina</label>
+        <select id="discAula" required><option>Carregando disciplinas...</option></select>
+        <label for="salaAula" class="sr-only">Sala</label>
+        <select id="salaAula"><option>Carregando salas...</option></select>
+        <label for="dataAula" class="sr-only">Data</label>
+        <input type="date" id="dataAula" required>
+        <label for="conteudoAula" class="sr-only">Conteúdo da aula</label>
+        <textarea id="conteudoAula" placeholder="O que foi ensinado nesta aula..." rows="3"></textarea>
+        <label for="proxAula" class="sr-only">Próxima aula</label>
+        <textarea id="proxAula" placeholder="Plano para próxima aula..." rows="3"></textarea>
+        <label for="obsAula" class="sr-only">Observações</label>
+        <textarea id="obsAula" placeholder="Observações importantes..." rows="3"></textarea>
+        <button class="btn-success" onclick="salvarAula()" style="font-size: 20px; padding: 20px;">💾 SALVAR AULA</button>
+        <button class="btn-secondary" onclick="voltar()">← Voltar ao Início</button>
+      </section>
+
+      <!-- LISTA AULAS -->
+      <section id="telaLista" class="hidden">
+        <h2 class="h2-lista">📊 Minhas Aulas</h2>
+        <div id="listaAulas" class="lista"></div>
+        <button class="btn-secondary" onclick="voltar()" style="margin-top: 25px;">← Voltar ao Início</button>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const professores = JSON.parse(localStorage.getItem('professores')) || [];
+    const disciplinas = JSON.parse(localStorage.getItem('disciplinas')) || [];
+    const salas = JSON.parse(localStorage.getItem('salas')) || [];
+    const aulas = JSON.parse(localStorage.getItem('aulas')) || [];
+
+    function mostrarTela(tela) {
+      document.querySelectorAll('section[id*="tela"]').forEach(el => el.classList.add('hidden'));
+      document.getElementById(tela).classList.remove('hidden');
+      
+      if (tela === 'telaAula') atualizarSelects();
+      if (tela === 'telaLista') mostrarAulas();
+    }
+
+    function voltar() {
+      mostrarTela('telaInicio');
+    }
+
+    // FILTROS **CORRIGIDO - AGORA MOSTRA TODOS OS CONTEÚDOS**
+    function mostrarFiltro() {
+      const filtro = document.getElementById('filtroAulas');
+      filtro.classList.toggle('hidden');
+      if (!filtro.classList.contains('hidden')) atualizarFiltros();
+    }
+
+    function atualizarFiltros() {
+      let profHtml = '<option value="">Todos professores</option>';
+      professores.forEach(p => profHtml += `<option value="${p}">${p}</option>`);
+      document.getElementById('filtroProf').innerHTML = profHtml;
+
+      let turmaHtml = '<option value="">Todas turmas</option>';
+      salas.forEach(s => turmaHtml += `<option value="${s}">${s}</option>`);
+      document.getElementById('filtroTurma').innerHTML = turmaHtml;
+    }
+
+    function aplicarFiltro() {
+      const prof = document.getElementById('filtroProf').value;
+      const turma = document.getElementById('filtroTurma').value;
+      const filtradas = aulas.filter(a => 
+        (!prof || a.prof === prof) && (!turma || a.sala === turma)
+      );
+      mostrarAulasFiltradas(filtradas);
+    }
+
+    function limparFiltro() {
+      document.getElementById('filtroProf').value = '';
+      document.getElementById('filtroTurma').value = '';
+      document.getElementById('resultadosFiltro').innerHTML = '';
+    }
+
+    function mostrarAulasFiltradas(filtradas) {
+      if (filtradas.length === 0) {
+        document.getElementById('resultadosFiltro').innerHTML = '<div class="vazio">Nenhuma aula encontrada</div>';
+        return;
+      }
+      
+      const agrupadas = {};
+      filtradas.forEach(a => {
+        if (!agrupadas[a.prof]) agrupadas[a.prof] = [];
+        agrupadas[a.prof].push(a);
+      });
+      
+      let html = '';
+      Object.keys(agrupadas).forEach(prof => {
+        html += `<div class="filtro-grupo">
+          <h4 style="color: #1e40af; margin-bottom: 15px;">👨‍🏫 ${prof} (${agrupadas[prof].length} aulas)</h4>`;
+        
+        agrupadas[prof].forEach(aula => {
+          const globalIndex = aulas.findIndex(a => a.id === aula.id);
+          html += `
+            <div class="aula-item">
+              <div class="aula-header">
+                <div style="display: flex; gap: 12px; flex-wrap: wrap; flex: 1;">
+                  <span style="padding: 8px 14px; background: #dbeafe; color: #1e40af; border-radius: 20px; font-size: 14px; font-weight: 600;">👨‍🏫 ${aula.prof}</span>
+                  <span style="padding: 8px 14px; background: #ede9fe; color: #6b21a8; border-radius: 20px; font-size: 14px; font-weight: 600;">📚 ${aula.disc}</span>
+                  ${aula.sala ? `<span style="padding: 8px 14px; background: #d1fae5; color: #065f46; border-radius: 20px; font-size: 14px; font-weight: 600;">🏫 ${aula.sala}</span>` : ''}
+                </div>
+                <button class="btn-delete" onclick="removerAula(${globalIndex})" aria-label="Excluir aula">🗑️</button>
+              </div>
+              <p style="color: #374151; margin-bottom: 12px; font-weight: 600;"><strong>📅</strong> ${new Date(aula.data).toLocaleDateString('pt-BR')}</p>
+              <div style="margin-bottom: 12px; line-height: 1.6;">
+                <strong style="color: #1f2937;">📝 Conteúdo:</strong><br>${aula.conteudo}
+              </div>
+              ${aula.prox ? `<div style="margin-bottom: 12px; line-height: 1.6;">
+                <strong style="color: #1f2937;">⏭️ Próxima aula:</strong><br>${aula.prox}
+              </div>` : ''}
+              ${aula.obs ? `<div style="line-height: 1.6; color: #6b7280;">
+                <strong style="color: #1f2937;">💭 Observações:</strong><br>${aula.obs}
+              </div>` : ''}
+            </div>`;
+        });
+        html += '</div><hr style="border: none; height: 1px; background: #e5e7eb; margin: 20px 0;">';
+      });
+      document.getElementById('resultadosFiltro').innerHTML = html;
+    }
+
+    // PROFESSORES
+    function adicionarProfessor() {
+      const nome = document.getElementById('nomeProfessor').value.trim();
+      if (nome && !professores.includes(nome)) {
+        professores.push(nome);
+        localStorage.setItem('professores', JSON.stringify(professores));
+        document.getElementById('nomeProfessor').value = '';
+        mostrarListaProfessores();
+        atualizarSelects();
+        alert('✅ Professor adicionado!');
+      } else {
+        alert('❌ Nome inválido ou já existe!');
+      }
+    }
+
+    function mostrarListaProfessores() {
+      let html = '';
+      professores.forEach((p, i) => {
+        html += `
+          <div class="item-lista" role="listitem">
+            <span class="item-nome">👨‍🏫 ${p}</span>
+            <button class="btn-delete" onclick="removerProfessor(${i})" aria-label="Excluir ${p}">🗑️</button>
+          </div>`;
+      });
+      document.getElementById('listaProfessores').innerHTML = html || '<div class="vazio">Nenhum professor cadastrado<br><small>Adicione o primeiro professor acima</small></div>';
+    }
+
+    function removerProfessor(i) {
+      if (confirm(`🗑️ Excluir professor?\n\n"${professores[i]}"`)) {
+        professores.splice(i, 1);
+        localStorage.setItem('professores', JSON.stringify(professores));
+        mostrarListaProfessores();
+        atualizarSelects();
+        alert('✅ Professor removido!');
+      }
+    }
+
+    // DISCIPLINAS
+    function adicionarDisciplina() {
+      const nome = document.getElementById('nomeDisciplina').value.trim();
+      if (nome && !disciplinas.includes(nome)) {
+        disciplinas.push(nome);
+        localStorage.setItem('disciplinas', JSON.stringify(disciplinas));
+        document.getElementById('nomeDisciplina').value = '';
+        mostrarListaDisciplinas();
+        atualizarSelects();
+        alert('✅ Disciplina adicionada!');
+      } else {
+        alert('❌ Nome inválido ou já existe!');
+      }
+    }
+
+    function mostrarListaDisciplinas() {
+      let html = '';
+      disciplinas.forEach((d, i) => {
+        html += `
+          <div class="item-lista" role="listitem">
+            <span class="item-nome">📚 ${d}</span>
+            <button class="btn-delete" onclick="removerDisciplina(${i})" aria-label="Excluir ${d}">🗑️</button>
+          </div>`;
+      });
+      document.getElementById('listaDisciplinas').innerHTML = html || '<div class="vazio">Nenhuma disciplina cadastrada<br><small>Adicione a primeira disciplina acima</small></div>';
+    }
+
+    function removerDisciplina(i) {
+      if (confirm(`🗑️ Excluir disciplina?\n\n"${disciplinas[i]}"`)) {
+        disciplinas.splice(i, 1);
+        localStorage.setItem('disciplinas', JSON.stringify(disciplinas));
+        mostrarListaDisciplinas();
+        atualizarSelects();
+        alert('✅ Disciplina removida!');
+      }
+    }
+
+    // SALAS
+    function adicionarSala() {
+      const nome = document.getElementById('nomeSala').value.trim();
+      if (nome && !salas.includes(nome)) {
+        salas.push(nome);
+        localStorage.setItem('salas', JSON.stringify(salas));
+        document.getElementById('nomeSala').value = '';
+        mostrarListaSalas();
+        atualizarSelects();
+        alert('✅ Sala adicionada!');
+      } else {
+        alert('❌ Nome inválido ou já existe!');
+      }
+    }
+
+    function mostrarListaSalas() {
+      let html = '';
+      salas.forEach((s, i) => {
+        html += `
+          <div class="item-lista" role="listitem">
+            <span class="item-nome">🏫 ${s}</span>
+            <button class="btn-delete" onclick="removerSala(${i})" aria-label="Excluir ${s}">🗑️</button>
+          </div>`;
+      });
+      document.getElementById('listaSalas').innerHTML = html || '<div class="vazio">Nenhuma sala cadastrada<br><small>Adicione a primeira sala acima</small></div>';
+    }
+
+    function removerSala(i) {
+      if (confirm(`🗑️ Excluir sala?\n\n"${salas[i]}"`)) {
+        salas.splice(i, 1);
+        localStorage.setItem('salas', JSON.stringify(salas));
+        mostrarListaSalas();
+        atualizarSelects();
+        alert('✅ Sala removida!');
+      }
+    }
+
+    function atualizarSelects() {
+      let profHtml = '<option value="">👨‍🏫 Selecione professor</option>';
+      professores.forEach(p => profHtml += `<option value="${p}">${p}</option>`);
+      document.getElementById('profAula').innerHTML = profHtml;
+
+      let discHtml = '<option value="">📚 Selecione disciplina</option>';
+      disciplinas.forEach(d => discHtml += `<option value="${d}">${d}</option>`);
+      document.getElementById('discAula').innerHTML = discHtml;
+
+      let salaHtml = '<option value="">🏫 Selecione sala</option>';
+      salas.forEach(s => salaHtml += `<option value="${s}">${s}</option>`);
+      document.getElementById('salaAula').innerHTML = salaHtml;
+    }
+
+    function salvarAula() {
+      const aula = {
+        prof: document.getElementById('profAula').value,
+        disc: document.getElementById('discAula').value,
+        sala: document.getElementById('salaAula').value,
+        data: document.getElementById('dataAula').value,
+        conteudo: document.getElementById('conteudoAula').value,
+        prox: document.getElementById('proxAula').value,
+        obs: document.getElementById('obsAula').value,
+        id: Date.now()
+      };
+
+      if (aula.prof && aula.disc && aula.data) {
+        aulas.push(aula);
+        localStorage.setItem('aulas', JSON.stringify(aulas));
+        alert('✅ Aula salva com sucesso!');
+        document.querySelectorAll('#telaAula input, #telaAula select, #telaAula textarea').forEach(el => el.value = '');
+      } else {
+        alert('❌ Preencha professor, disciplina e data obrigatoriamente!');
+      }
+    }
+
+    function mostrarAulas() {
+      let html = '';
+      const aulasOrdenadas = [...aulas].sort((a,b) => new Date(b.data) - new Date(a.data));
+      
+      aulasOrdenadas.forEach((aula, i) => {
+        html += `
+          <div class="aula-item">
+            <div class="aula-header">
+              <div style="display: flex; gap: 12px; flex-wrap: wrap; flex: 1;">
+                <span style="padding: 8px 14px; background: #dbeafe; color: #1e40af; border-radius: 20px; font-size: 14px; font-weight: 600;">👨‍🏫 ${aula.prof}</span>
+                <span style="padding: 8px 14px; background: #ede9fe; color: #6b21a8; border-radius: 20px; font-size: 14px; font-weight: 600;">📚 ${aula.disc}</span>
+                ${aula.sala ? `<span style="padding: 8px 14px; background: #d1fae5; color: #065f46; border-radius: 20px; font-size: 14px; font-weight: 600;">🏫 ${aula.sala}</span>` : ''}
+              </div>
+              <button class="btn-delete" onclick="removerAula(${i})" aria-label="Excluir aula">🗑️</button>
+            </div>
+            <p style="color: #374151; margin-bottom: 12px; font-weight: 600;"><strong>📅</strong> ${new Date(aula.data).toLocaleDateString('pt-BR')}</p>
+            <div style="margin-bottom: 12px; line-height: 1.6;">
+              <strong style="color: #1f2937;">📝 Conteúdo:</strong><br>${aula.conteudo}
+            </div>
+            ${aula.prox ? `<div style="margin-bottom: 12px; line-height: 1.6;">
+              <strong style="color: #1f2937;">⏭️ Próxima aula:</strong><br>${aula.prox}
+            </div>` : ''}
+            ${aula.obs ? `<div style="line-height: 1.6; color: #6b7280;">
+              <strong style="color: #1f2937;">💭 Observações:</strong><br>${aula.obs}
+            </div>` : ''}
+          </div>`;
+      });
+      document.getElementById('listaAulas').innerHTML = html || '<div class="vazio">Nenhuma aula cadastrada ainda<br><small>Cadastre sua primeira aula!</small></div>';
+    }
+
+    function removerAula(i) {
+      if (confirm(`🗑️ Excluir esta aula?\n\n👨‍🏫 ${aulas[i].prof}\n📚 ${aulas[i].disc}\n📅 ${new Date(aulas[i].data).toLocaleDateString('pt-BR')}`)) {
+        aulas.splice(i, 1);
+        localStorage.setItem('aulas', JSON.stringify(aulas));
+        mostrarAulas();
+        document.getElementById('resultadosFiltro').innerHTML = ''; // Limpa filtro
+        alert('✅ Aula removida com sucesso!');
+      }
+    }
+
+    // INICIALIZAÇÃO
+    mostrarListaProfessores();
+    mostrarListaDisciplinas();
+    mostrarListaSalas();
+    atualizarFiltros();
+  </script>
+</body>
+</html>
